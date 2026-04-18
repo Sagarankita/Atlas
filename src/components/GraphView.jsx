@@ -3,6 +3,7 @@ import cytoscape from 'cytoscape';
 import { useStore } from '../store/useStore';
 import { useGraphSync } from '../hooks/useGraphSync';
 import { useTraversal } from '../hooks/useTraversal';
+import { CY_STYLE, CY_LAYOUT } from '../styles/graph';
 
 export default function GraphView() {
   const containerRef = useRef(null);
@@ -25,28 +26,8 @@ export default function GraphView() {
     const cy = cytoscape({
       container: containerRef.current,
       elements: [],
-      style: [
-        { selector: 'node', css: { label: 'data(label)' } },
-        { selector: 'node[tier = 0]', css: {} },
-        { selector: 'node[tier = 1]', css: {} },
-        { selector: 'node[tier = 2]', css: {} },
-        { selector: 'node[tier >= 3]', css: {} },
-        { selector: 'node.highlighted', css: {} },
-        { selector: 'node.dimmed', css: {} },
-        { selector: 'edge[bom_confidence = "high"]', css: {} },
-        { selector: 'edge[bom_confidence = "medium"]', css: {} },
-        { selector: 'edge[bom_confidence = "low"]', css: {} },
-        { selector: 'edge.highlighted', css: {} },
-        { selector: 'edge.dimmed', css: {} },
-      ],
-      layout: {
-        name: 'concentric',
-        concentric: (node) => 10 - (node.data('tier') || 0),
-        levelWidth: () => 1,
-        padding: 80,
-        animate: true,
-        animationDuration: 600,
-      },
+      style: CY_STYLE,
+      layout: CY_LAYOUT,
       userZoomingEnabled: true,
       userPanningEnabled: true,
       boxSelectionEnabled: false,

@@ -1,4 +1,5 @@
 import { API_BASE } from './client';
+import { USE_MOCK, mockTraverseStream } from './mock';
 
 /**
  * Opens a POST SSE stream to /api/traverse and invokes handlers as events arrive.
@@ -16,6 +17,10 @@ export function traverseStream(
   { company_name, hs6_codes, max_depth },
   handlers = {},
 ) {
+  if (USE_MOCK) {
+    return mockTraverseStream({ company_name, hs6_codes, max_depth }, handlers);
+  }
+
   const controller = new AbortController();
   let reader = null;
   let cancelled = false;

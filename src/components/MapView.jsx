@@ -43,8 +43,8 @@ export default function MapView() {
         worldCopyJump
       >
         <TileLayer
-          url="https://tiles.stadiamaps.com/tiles/alidade_smooth_dark/{z}/{x}/{y}{r}.png"
-          attribution="&copy; Stadia Maps"
+          url="https://tiles.stadiamaps.com/tiles/alidade_smooth/{z}/{x}/{y}{r}.png"
+          attribution="&copy; Stadia Maps &copy; OpenMapTiles &copy; OpenStreetMap"
         />
 
         {visibleEdges.map((edge) => {
@@ -71,7 +71,7 @@ export default function MapView() {
               key={node.id}
               center={[node.lat, node.lng]}
               radius={radius}
-              className={`map-node tier-${node.tier}`}
+              pathOptions={{ className: `map-node tier-${node.tier}` }}
               eventHandlers={{
                 click: () => setSelectedNode(node.id),
               }}

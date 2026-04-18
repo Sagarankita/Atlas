@@ -1,0 +1,121 @@
+/* ============================================================
+   atlas — Design Tokens
+   Swiss Monospace style guide. No selectors in this file.
+   ============================================================ */
+
+:root {
+  /* ---------- Typography ---------- */
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo,
+    Consolas, monospace;
+
+  --fs-11: 11px;
+  --fs-12: 12px;
+  --fs-14: 14px;
+  --fs-18: 18px;
+  --fs-28: 28px;
+
+  --fw-regular: 400;
+  --fw-medium: 500;
+
+  --ls-caps: 0.08em;
+  --ls-tier: 0.04em;
+
+  --lh-body: 1.5;
+  --lh-ui: 1;
+
+  /* ---------- Base backgrounds ---------- */
+  --bg-page: #F7F6F2;
+  --bg-canvas: #FAFAF8;
+  --bg-panel: #F0EEE9;
+  --bg-row-hover: #E8E6E0;
+  --bg-row-alt: #EDEBE5;
+  --bg-overlay: rgba(30, 28, 24, 0.55);
+
+  /* ---------- Text ---------- */
+  --text-primary: #1A1916;
+  --text-secondary: #5C5A54;
+  --text-tertiary: #9C9A93;
+  --text-inverse: #F7F6F2;
+
+  /* ---------- Borders ---------- */
+  --border-default: #D6D3CB;
+  --border-emphasis: #AEAB9F;
+  --border-strong: #1A1916;
+
+  /* ---------- Accent (blue, the only accent) ---------- */
+  --blue: #1A5EA8;
+  --blue-dark: #0D3F75;
+  --blue-tint: #EAF1FB;
+
+  /* ---------- Tier — 0 (anchor) ---------- */
+  --t0-fill: #EAF1FB;
+  --t0-border: #1A5EA8;
+  --t0-text: #0D3F75;
+
+  /* ---------- Tier 1 — teal ---------- */
+  --t1-fill: #E3F3EE;
+  --t1-border: #1A8A65;
+  --t1-text: #0D5C42;
+
+  /* ---------- Tier 2 — amber ---------- */
+  --t2-fill: #FBF2E0;
+  --t2-border: #B8860B;
+  --t2-text: #7A5800;
+
+  /* ---------- Tier 3+ — warm gray ---------- */
+  --t3-fill: #EDEBE5;
+  --t3-border: #8C8A83;
+  --t3-text: #4A4840;
+
+  /* ---------- Risk / flagged ---------- */
+  --risk-fill: #FAEBEB;
+  --risk-border: #C0392B;
+  --risk-text: #7A1F1F;
+
+  /* ---------- Status ---------- */
+  --success-text: #2A6B3C;
+  --success-bg: #E6F4EA;
+  --warning-text: #7A5800;
+  --warning-bg: #FBF2E0;
+  --error-text: #7A1F1F;
+  --error-bg: #FAEBEB;
+  --info-text: #0D3F75;
+  --info-bg: #EAF1FB;
+
+  /* ---------- BOM confidence ---------- */
+  --bom-high: #2A6B3C;
+  --bom-medium: #B8860B;
+  --bom-low: #9C9A93;
+
+  /* ---------- Spacing ---------- */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+  --sp-12: 48px;
+
+  /* ---------- Radii ---------- */
+  --radius-sm: 2px;
+  --radius: 3px;
+  --radius-md: 4px;
+
+  /* ---------- Layout ---------- */
+  --topbar-h: 48px;
+  --left-panel-w: 260px;
+  --right-panel-w: 300px;
+  --controls-h: 40px;
+  --button-h: 32px;
+  --badge-h: 20px;
+  --search-h: 44px;
+  --row-h: 36px;
+  --log-row-h: 28px;
+
+  /* ---------- Motion ---------- */
+  --dur-fast: 80ms;
+  --dur-med: 150ms;
+  --dur-slow: 200ms;
+  --ease: ease;
+  --linear: linear;
+}

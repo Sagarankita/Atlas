@@ -1,4 +1,5 @@
 import { useStore } from '../store/useStore';
+import { CY_LAYOUT } from '../styles/graph';
 
 export default function GraphControls() {
   const tierVisibility = useStore((s) => s.tierVisibility);
@@ -14,14 +15,7 @@ export default function GraphControls() {
   const resetLayout = () => {
     const cy = window.__ATLAS_CY__;
     if (!cy) return;
-    cy.layout({
-      name: 'concentric',
-      concentric: (n) => 10 - (n.data('tier') || 0),
-      levelWidth: () => 1,
-      padding: 80,
-      animate: true,
-      animationDuration: 600,
-    }).run();
+    cy.layout(CY_LAYOUT).run();
   };
 
   const exportPng = async () => {

@@ -1,3 +1,95 @@
-/* Placeholder styles — final theme (SwissMinimal) will be added later. */
-html, body, #root { height: 100%; margin: 0; }
-body { font-family: system-ui, -apple-system, sans-serif; }
+/* ============================================================
+   atlas — Reset + Shell + Scrollbar
+   Swiss Monospace. IBM Plex Mono everywhere.
+   ============================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;1,400&display=swap');
+@import './tokens.css';
+@import './components.css';
+@import './map.css';
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body, #root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-family: var(--font-mono);
+  font-size: var(--fs-14);
+  font-weight: var(--fw-regular);
+  line-height: var(--lh-body);
+  color: var(--text-primary);
+  background: var(--bg-page);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  font-family: inherit;
+  color: inherit;
+  background: inherit;
+}
+
+/* Global typographic defaults */
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-mono);
+  font-weight: var(--fw-regular);
+  margin: 0;
+  line-height: var(--lh-ui);
+}
+
+p { margin: 0; line-height: var(--lh-body); }
+ul, ol { margin: 0; padding: 0; list-style: none; }
+button, input, select, textarea {
+  font-family: var(--font-mono);
+  font-size: inherit;
+  color: inherit;
+}
+button { cursor: pointer; border: none; background: transparent; }
+a { color: var(--blue); text-decoration: none; }
+a:hover { color: var(--blue-dark); }
+
+/* Italic usage: metadata, timestamps, helper text */
+em, .meta, .timestamp, .helper {
+  font-style: italic;
+  color: var(--text-secondary);
+}
+
+.mono { font-family: var(--font-mono); }
+.muted { color: var(--text-secondary); }
+
+/* ---------- Root app shell ---------- */
+.atlas-app {
+  height: 100%;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-page);
+  color: var(--text-primary);
+}
+
+/* ---------- Scrollbars ---------- */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-emphasis) transparent;
+}
+*::-webkit-scrollbar { width: 8px; height: 8px; }
+*::-webkit-scrollbar-track { background: transparent; }
+*::-webkit-scrollbar-thumb {
+  background: var(--border-default);
+  border-radius: 0;
+}
+*::-webkit-scrollbar-thumb:hover { background: var(--border-emphasis); }
+
+/* ---------- Selection ---------- */
+::selection { background: var(--blue-tint); color: var(--text-primary); }
+
+/* ---------- Focus (keyboard) ---------- */
+:focus-visible {
+  outline: 1px solid var(--text-primary);
+  outline-offset: 1px;
+}

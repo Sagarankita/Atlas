@@ -56,7 +56,7 @@ export default function SearchBar() {
           className="search-submit"
           disabled={mutation.isPending}
         >
-          Search
+          TRACE
         </button>
       </div>
       <p className="search-hint">Try: Apple Inc, Nike, Pfizer, Tesla</p>

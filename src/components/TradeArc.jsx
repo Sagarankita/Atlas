@@ -16,8 +16,7 @@ export default function TradeArc({ from, to, confidence = 'medium' }) {
   return (
     <Polyline
       positions={points}
-      className={`trade-arc confidence-${confidence}`}
-      pathOptions={{ weight: 1.5, opacity: 0.8 }}
+      pathOptions={{ className: `trade-arc confidence-${confidence}` }}
     />
   );
 }

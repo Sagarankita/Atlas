@@ -23,6 +23,28 @@ npm run dev
 
 Open http://localhost:5173
 
+## Mock mode
+
+The frontend ships with a complete in-browser mock backend so you can
+run the UI with **zero backend dependencies**. Mock mode is **on by
+default**; you'll see a small "Mock Data" badge on the home screen.
+
+To hit the real backend at `http://localhost:8000`, create `.env`:
+
+```
+VITE_USE_MOCK=false
+```
+
+Mocks cover every endpoint:
+
+- `POST /api/search` — returns a realistic HSN list
+- `GET  /api/history` — returns 3 recent companies
+- `POST /api/traverse` — simulates an SSE stream with staged
+  log + graph_update + complete events across tiers
+- `GET  /api/graph/:slug` — returns a cached graph
+- `GET  /api/node/:id` — returns a node with upstream/downstream
+- `GET  /api/hs/:hs6` — returns HS metadata
+
 ## Routes
 
 - `/` — Search + HSN Selection (Stages 1 & 2)

@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { useStore } from '../store/useStore';
+import { CY_LAYOUT } from '../styles/graph';
 
 /**
  * Keeps a Cytoscape instance (provided via ref) synchronized with Zustand graph state.
@@ -73,14 +74,7 @@ export function useGraphSync(cyRef) {
         nodeCount - lastNodeCountRef.current >
         Math.max(3, lastNodeCountRef.current * 0.2)
       ) {
-        cy.layout({
-          name: 'concentric',
-          concentric: (n) => 10 - (n.data('tier') || 0),
-          levelWidth: () => 1,
-          padding: 80,
-          animate: true,
-          animationDuration: 400,
-        }).run();
+        cy.layout({ ...CY_LAYOUT, animationDuration: 400 }).run();
         lastNodeCountRef.current = nodeCount;
       }
     }
