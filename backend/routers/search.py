@@ -8,7 +8,7 @@ from fastapi import APIRouter
 from ..db import neo4j_client, redis_client
 from ..models.schemas import HsnRow, SearchRequest, SearchResponse
 from ..services.entity_resolver import slugify
-from ..services.trade_data import get_company_hsn_codes
+from ..services.trade_data import coords_for, get_company_hsn_codes
 
 logger = logging.getLogger(__name__)
 
@@ -26,7 +26,18 @@ async def search_company(payload: SearchRequest) -> SearchResponse:
         logger.info("Cache hit: /api/search slug=%s", slug)
         return SearchResponse(**cached)
 
-    hsn_raw = await get_company_hsn_codes(company_name)
+    # Resolve anchor country from gazetteer (needed for real import data)
+    anchor_coords = coords_for(company_name)
+    anchor_iso2 = anchor_coords.get("country_code", "")
+    if anchor_iso2 in ("UN", "XX", "", None):
+        anchor_iso2 = "US"  # Default to US for unknown companies
+
+    logger.info(
+        "[search] company=%r anchor_country=%s", company_name, anchor_iso2
+    )
+
+    # Fetch HSN catalogue enriched with real import data for anchor country
+    hsn_raw = await get_company_hsn_codes(company_name, anchor_iso2=anchor_iso2)
     hsn_rows = [HsnRow(**row) for row in hsn_raw]
 
     # Check Neo4j for an existing graph under this slug (best-effort).
@@ -41,6 +52,7 @@ async def search_company(payload: SearchRequest) -> SearchResponse:
         resolved_name=resolved_name,
         slug=slug,
         hsn_codes=hsn_rows,
+        anchor_country=anchor_iso2,
     )
 
     await redis_client.cache_set(

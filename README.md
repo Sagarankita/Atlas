@@ -72,3 +72,12 @@ src/
   `src/api/traverseStream.js`).
 - Cytoscape and Leaflet instances are kept mounted; toggling between Graph
   and Map uses CSS `display` only.
+
+python3.11 -m venv /Users/anushreeupasham/AgentSofia_Syn3rgy_SofiaAbidi/backend/.venv
+source /Users/anushreeupasham/AgentSofia_Syn3rgy_SofiaAbidi/backend/.venv/bin/activate
+pip install -r /Users/anushreeupasham/AgentSofia_Syn3rgy_SofiaAbidi/backend/requirements.txt
+cp /Users/anushreeupasham/AgentSofia_Syn3rgy_SofiaAbidi/backend/.env.example /Users/anushreeupasham/AgentSofia_Syn3rgy_SofiaAbidi/backend/.env
+uvicorn backend.main:app --reload --port 8000 --app-dir /Users/anushreeupasham/AgentSofia_Syn3rgy_SofiaAbidi
+
+npm install --prefix /Users/anushreeupasham/AgentSofia_Syn3rgy_SofiaAbidi
+npm run dev --prefix /Users/anushreeupasham/AgentSofia_Syn3rgy_SofiaAbidi

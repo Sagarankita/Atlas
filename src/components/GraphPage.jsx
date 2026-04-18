@@ -133,7 +133,7 @@ export default function GraphPage() {
               className="view-container"
               style={{ display: activeView === 'graph' ? 'block' : 'none' }}
             >
-              {!hasNodes && isTraversing && <LoadingSkeleton />}
+              {isTraversing && <LoadingSkeleton />}
               <GraphView />
             </div>
             <div

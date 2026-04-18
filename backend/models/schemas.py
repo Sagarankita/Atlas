@@ -32,12 +32,17 @@ class HsnRow(BaseModel):
     bec_code: str = "22"
     bec_is_intermediate: bool = True
 
+    # Real import volume from Comtrade/OEC (0 for static fallback rows)
+    volume_usd: float = 0.0
+    data_source: str = "static"
+
 
 class SearchResponse(BaseModel):
     company_name: str
     resolved_name: str
     slug: str
     hsn_codes: list[HsnRow]
+    anchor_country: str = ""  # ISO2 of the resolved anchor company country
 
 
 # ---------- Traverse ----------

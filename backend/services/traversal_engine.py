@@ -38,6 +38,11 @@ def _sse(event_type: str, data: dict[str, Any]) -> str:
     return f"event: {event_type}\ndata: {payload}\n\n"
 
 
+def _ping() -> str:
+    """SSE comment/keep-alive to prevent browser connection timeout."""
+    return ": ping\n\n"
+
+
 def _now_iso() -> str:
     return datetime.now(timezone.utc).isoformat()
 
@@ -209,6 +214,26 @@ async def traverse(
             "reason": "anchor resolved", "bom_score": None,
         })
 
+        # ---- Pre-warm chapter partner cache (avoids per-HS6 cold fetches) ----
+        unique_chapters = list(dict.fromkeys(c[:2] for c in hs6_codes if c))
+        yield _sse("log", {
+            "timestamp": _now_iso(), "tier": 0, "company": company_name,
+            "action": "normalizing",
+            "hs6": ",".join(unique_chapters[:5]),
+            "reason": f"pre-loading trade data for {len(unique_chapters)} HS chapter(s)",
+            "bom_score": None,
+        })
+        yield _ping()
+        await asyncio.sleep(0.01)
+        await trade_data.prewarm_chapter_partners(anchor_iso2, hs6_codes)
+        yield _sse("log", {
+            "timestamp": _now_iso(), "tier": 0, "company": company_name,
+            "action": "found",
+            "hs6": ",".join(unique_chapters[:5]),
+            "reason": f"trade data ready for {len(unique_chapters)} chapter(s)",
+            "bom_score": None,
+        })
+
         # ---- mutable shared state for the recursion ----
         state = {
             "all_nodes": all_nodes,
@@ -291,9 +316,11 @@ async def _traverse_tier(
         "company": company,
         "action": "resolving_tier",
         "hs6": hs6,
-        "reason": f"querying Comtrade partners of {country} for {hs6}",
+        "reason": f"querying trade partners of {country} for {hs6}",
         "bom_score": None,
     })
+    yield _ping()  # keep-alive before slow network call
+    await asyncio.sleep(0.02)
 
     partners = await trade_data.get_top_partners(country, hs6, year=2022)
     if not partners:

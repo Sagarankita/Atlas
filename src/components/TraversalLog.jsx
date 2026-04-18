@@ -38,8 +38,14 @@ export default function TraversalLog() {
           {logs.map((entry, i) => (
             <LogEntry key={i} entry={entry} />
           ))}
-          {logs.length === 0 && (
-            <p className="log-empty muted">Waiting for traversal events…</p>
+          {logs.length === 0 && isTraversing && (
+            <p className="log-empty muted log-connecting">
+              <span className="log-connect-dot" />
+              Connecting to traversal stream…
+            </p>
+          )}
+          {logs.length === 0 && !isTraversing && (
+            <p className="log-empty muted">No traversal events yet.</p>
           )}
         </div>
       )}

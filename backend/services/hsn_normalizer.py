@@ -104,7 +104,9 @@ HS_REVISION_YEARS: dict[str, str] = {
     "comtrade_2022": "H6",
     "comtrade_2021": "H5",
     "comtrade_2020": "H5",
-    "importyeti": "H5",
+    "oec": "H5",
+    "wits": "H5",
+    "scraper": "H5",
     "mock": "H5",
 }
 

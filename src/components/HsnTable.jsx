@@ -7,9 +7,17 @@ const COLUMNS = [
   { key: 'description', label: 'Description' },
   { key: 'chapter', label: 'Chapter' },
   { key: 'bec_category', label: 'BEC Category' },
-  { key: 'shipment_count', label: 'Shipments' },
+  { key: 'volume_usd', label: 'Import Volume' },
   { key: 'top_exporters', label: 'Top Exporters' },
 ];
+
+function formatVolume(v) {
+  if (!v || v === 0) return '—';
+  if (v >= 1e9) return `$${(v / 1e9).toFixed(1)}B`;
+  if (v >= 1e6) return `$${(v / 1e6).toFixed(1)}M`;
+  if (v >= 1e3) return `$${(v / 1e3).toFixed(0)}K`;
+  return `$${v.toFixed(0)}`;
+}
 
 export default function HsnTable() {
   const searchResult = useStore((s) => s.searchResult);
@@ -18,14 +26,17 @@ export default function HsnTable() {
   const selectAllHsn = useStore((s) => s.selectAllHsn);
   const clearHsnSelection = useStore((s) => s.clearHsnSelection);
 
-  const [sortKey, setSortKey] = useState('shipment_count');
+  // Default sort: by real import volume descending
+  const [sortKey, setSortKey] = useState('volume_usd');
   const [sortDir, setSortDir] = useState('desc');
   const [filter, setFilter] = useState('');
+  const [showLiveOnly, setShowLiveOnly] = useState(false);
 
   const rows = useMemo(() => {
     if (!searchResult?.hsn_codes) return [];
     const f = filter.trim().toLowerCase();
     let data = searchResult.hsn_codes.filter((r) => {
+      if (showLiveOnly && !(r.volume_usd > 0)) return false;
       if (!f) return true;
       return (
         r.description?.toLowerCase().includes(f) ||
@@ -47,14 +58,19 @@ export default function HsnTable() {
       return sortDir === 'asc' ? av.localeCompare(bv) : bv.localeCompare(av);
     });
     return data;
-  }, [searchResult, sortKey, sortDir, filter]);
+  }, [searchResult, sortKey, sortDir, filter, showLiveOnly]);
+
+  const liveCount = useMemo(
+    () => (searchResult?.hsn_codes || []).filter((r) => r.volume_usd > 0).length,
+    [searchResult],
+  );
 
   const onSort = (key) => {
     if (sortKey === key) {
       setSortDir(sortDir === 'asc' ? 'desc' : 'asc');
     } else {
       setSortKey(key);
-      setSortDir(key === 'shipment_count' ? 'desc' : 'asc');
+      setSortDir(key === 'volume_usd' ? 'desc' : 'asc');
     }
   };
 
@@ -72,6 +88,16 @@ export default function HsnTable() {
           value={filter}
           onChange={(e) => setFilter(e.target.value)}
         />
+        {liveCount > 0 && (
+          <label className="hsn-live-toggle" title="Show only codes with real import volume data">
+            <input
+              type="checkbox"
+              checked={showLiveOnly}
+              onChange={(e) => setShowLiveOnly(e.target.checked)}
+            />
+            <span>Live data only ({liveCount})</span>
+          </label>
+        )}
         <button
           type="button"
           className="hsn-select-toggle"
@@ -80,6 +106,15 @@ export default function HsnTable() {
           {allSelected ? 'Deselect All' : 'Select All'}
         </button>
       </div>
+
+      {liveCount > 0 && (
+        <div className="hsn-live-banner">
+          <span className="live-dot" /> {liveCount} codes enriched with real import data
+          {searchResult?.anchor_country && (
+            <span className="anchor-badge">{searchResult.anchor_country}</span>
+          )}
+        </div>
+      )}
 
       <div className="hsn-table-scroll">
         <table className="hsn-table">
@@ -104,12 +139,14 @@ export default function HsnTable() {
             {rows.map((row) => {
               const selected = selectedHsn.includes(row.hs6);
               const isNonIntermediate = row.bec_is_intermediate === false;
+              const hasLiveData = row.volume_usd > 0;
               return (
                 <tr
                   key={row.hs6}
                   className={[
                     selected ? 'row-selected' : '',
                     isNonIntermediate ? 'row-non-intermediate' : '',
+                    hasLiveData ? 'row-live' : '',
                   ]
                     .filter(Boolean)
                     .join(' ')}
@@ -131,7 +168,12 @@ export default function HsnTable() {
                       onChange={() => toggleHsnSelection(row.hs6)}
                     />
                   </td>
-                  <td className="col-hs6 mono">{row.hs6}</td>
+                  <td className="col-hs6 mono">
+                    {row.hs6}
+                    {hasLiveData && (
+                      <span className="live-chip" title={`Source: ${row.data_source || 'live'}`}>●</span>
+                    )}
+                  </td>
                   <td className="col-description">
                     {row.description}
                     {isNonIntermediate && (
@@ -147,8 +189,12 @@ export default function HsnTable() {
                   <td className="col-bec">
                     <span className="bec-chip">{row.bec_category}</span>
                   </td>
-                  <td className="col-shipments">
-                    {formatNumber(row.shipment_count)}
+                  <td className="col-volume">
+                    {hasLiveData ? (
+                      <span className="volume-badge">{formatVolume(row.volume_usd)}</span>
+                    ) : (
+                      <span className="muted">—</span>
+                    )}
                   </td>
                   <td className="col-exporters">
                     {(row.top_exporters || []).slice(0, 3).map((c) => (
