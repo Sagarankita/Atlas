@@ -47,6 +47,15 @@ ISO2_TO_COMTRADE: dict[str, int] = {
     "CZ": 203, "HU": 348, "RO": 642, "SA": 682, "AE": 784, "IL": 376,
     "ZA": 710, "NG": 566, "EG": 818, "PK": 586, "BD": 50,  "LK": 144,
     "MM": 104, "PH": 608, "CL": 152, "CO": 170,
+    # Extended — covers the majority of Comtrade partner codes
+    "AT": 40,  "BE": 56,  "BG": 100, "BY": 112, "KH": 116, "HR": 191,
+    "CY": 196, "DK": 208, "EE": 233, "FI": 246, "GR": 300, "HK": 344,
+    "IS": 352, "IE": 372, "JO": 400, "KE": 404, "KG": 417, "LV": 428,
+    "LT": 440, "LU": 442, "MO": 446, "MT": 470, "MA": 504, "NZ": 554,
+    "NO": 579, "PA": 591, "PE": 604, "PT": 620, "RU": 643, "RS": 688,
+    "SK": 703, "SI": 705, "TN": 788, "TR": 792, "UA": 804, "UY": 858,
+    "CR": 188, "DO": 214, "PY": 600, "AR": 32,  "OM": 512, "QA": 634,
+    "KW": 414, "KZ": 398, "AO": 24,  "KE": 404, "SN": 686, "TZ": 834,
 }
 
 COMTRADE_TO_ISO2: dict[int, str] = {v: k for k, v in ISO2_TO_COMTRADE.items()}
@@ -149,7 +158,7 @@ def normalize_to_hs6(code: str | None) -> str:
 def build_comtrade_params(
     importer_iso2: str,
     hs6: str,
-    year: int = 2023,
+    year: int = 2022,
     flow: str = "M",
 ) -> dict | None:
     """Build the full Comtrade v1 params dict for a trade-flow query.
@@ -157,7 +166,7 @@ def build_comtrade_params(
     Args:
         importer_iso2: ISO2 of the importing country (e.g. ``"IN"``).
         hs6: 6-digit HS code. Longer inputs are truncated.
-        year: Reporting year, default ``2023``.
+        year: Reporting year, default ``2022``.
         flow: ``"M"`` for imports, ``"X"`` for exports. Default imports.
 
     Returns:
@@ -167,9 +176,7 @@ def build_comtrade_params(
               "reporterCode": 356,
               "cmdCode": "381800",
               "flowCode": "M",
-              "period": "2023",
-              "partnerCode": "0",      # 0 = all partners
-              "partner2Code": "0",
+              "period": "2022",
               "maxRecords": "500",
               "format": "JSON",
             }
@@ -190,8 +197,6 @@ def build_comtrade_params(
         "cmdCode": canonical_hs6,
         "flowCode": flow.upper(),
         "period": str(year),
-        "partnerCode": "0",
-        "partner2Code": "0",
         "maxRecords": "500",
         "format": "JSON",
     }

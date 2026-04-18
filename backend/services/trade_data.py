@@ -75,6 +75,56 @@ _EXTRA_COUNTRIES = {
     "QA": (25.2854, 51.5310, "Qatar"),
     "KW": (29.3759, 47.9774, "Kuwait"),
     "OM": (23.5880, 58.3829, "Oman"),
+    # Major Comtrade partners not in company_coords
+    "IT": (41.9028, 12.4964, "Italy"),
+    "ES": (40.4168, -3.7038, "Spain"),
+    "PL": (52.2297, 21.0122, "Poland"),
+    "CZ": (50.0755, 14.4378, "Czechia"),
+    "HU": (47.4979, 19.0402, "Hungary"),
+    "RO": (44.4268, 26.1025, "Romania"),
+    "SG": (1.3521, 103.8198, "Singapore"),
+    "TH": (13.7563, 100.5018, "Thailand"),
+    "VN": (21.0285, 105.8542, "Vietnam"),
+    "MY": (3.1390, 101.6869, "Malaysia"),
+    "ID": (-6.2088, 106.8456, "Indonesia"),
+    "PH": (14.5995, 120.9842, "Philippines"),
+    "BD": (23.8103, 90.4125, "Bangladesh"),
+    "PK": (33.6844, 73.0479, "Pakistan"),
+    "MM": (16.8661, 96.1951, "Myanmar"),
+    "LK": (6.9271, 79.8612, "Sri Lanka"),
+    "NG": (6.5244, 3.3792, "Nigeria"),
+    "EG": (30.0444, 31.2357, "Egypt"),
+    "ZA": (-25.7479, 28.2293, "South Africa"),
+    "CO": (4.7110, -74.0721, "Colombia"),
+    "CL": (-33.4489, -70.6693, "Chile"),
+    "MX": (19.4326, -99.1332, "Mexico"),
+    "BR": (-15.7801, -47.9292, "Brazil"),
+    "AU": (-33.8688, 151.2093, "Australia"),
+    "IL": (31.7683, 35.2137, "Israel"),
+    "AE": (25.2048, 55.2708, "UAE"),
+    "SK": (48.1486, 17.1077, "Slovakia"),
+    "SI": (46.0569, 14.5058, "Slovenia"),
+    "HR": (45.8150, 15.9819, "Croatia"),
+    "BG": (42.6977, 23.3219, "Bulgaria"),
+    "EE": (59.4370, 24.7536, "Estonia"),
+    "LV": (56.9496, 24.1052, "Latvia"),
+    "LT": (54.6872, 25.2797, "Lithuania"),
+    "LU": (49.8153, 6.1296, "Luxembourg"),
+    "MT": (35.8997, 14.5147, "Malta"),
+    "CY": (35.1856, 33.3823, "Cyprus"),
+    "IS": (64.1355, -21.8954, "Iceland"),
+    "RS": (44.8176, 20.4633, "Serbia"),
+    "BY": (53.9045, 27.5615, "Belarus"),
+    "KH": (11.5564, 104.9282, "Cambodia"),
+    "JO": (31.9522, 35.2332, "Jordan"),
+    "TN": (36.8190, 10.1658, "Tunisia"),
+    "PA": (8.9936, -79.5197, "Panama"),
+    "PY": (-25.2867, -57.6470, "Paraguay"),
+    "UY": (-34.9011, -56.1645, "Uruguay"),
+    "AO": (-8.8368, 13.2343, "Angola"),
+    "SN": (14.7167, -17.4677, "Senegal"),
+    "TZ": (-6.7924, 39.2083, "Tanzania"),
+    "MO": (22.1987, 113.5439, "Macau"),
 }
 for _cc, (_lat, _lng, _name) in _EXTRA_COUNTRIES.items():
     _COUNTRY_COORDS.setdefault(
@@ -197,7 +247,7 @@ async def get_company_hsn_codes(company_name: str) -> list[dict[str, Any]]:
 async def get_top_partners(
     importer_iso2: str,
     hs6: str,
-    year: int = 2023,
+    year: int = 2022,
 ) -> list[dict[str, Any]]:
     """Return top partner countries that export `hs6` to `importer_iso2`.
 
@@ -242,7 +292,7 @@ async def get_top_partners(
         url, importer_iso2, hs6, year,
     )
     try:
-        async with httpx.AsyncClient(timeout=20.0) as client:
+        async with httpx.AsyncClient(timeout=8.0) as client:
             resp = await client.get(url, params=params, headers=headers)
             logger.info(
                 "[comtrade] <- status=%s importer=%s hs6=%s",
@@ -254,7 +304,7 @@ async def get_top_partners(
         logger.warning(
             "[comtrade] HTTP %s for importer=%s hs6=%s body=%s",
             exc.response.status_code, importer_iso2, hs6,
-            exc.response.text[:200],
+            exc.response.text[:400],
         )
         await redis_client.cache_set(cache_key, [], ttl=300)
         return []
@@ -262,6 +312,15 @@ async def get_top_partners(
         logger.warning(
             "[comtrade] request failed importer=%s hs6=%s: %s",
             importer_iso2, hs6, exc,
+        )
+        await redis_client.cache_set(cache_key, [], ttl=300)
+        return []
+
+    if data.get("error"):
+        logger.warning(
+            "[comtrade] API error importer=%s hs6=%s year=%s — %s | %s",
+            importer_iso2, hs6, year,
+            data.get("error"), data.get("errorObject"),
         )
         await redis_client.cache_set(cache_key, [], ttl=300)
         return []
@@ -276,10 +335,16 @@ async def get_top_partners(
     enriched: list[dict[str, Any]] = []
     for p in partners:
         coords = country_coords(p["country_code"])
+        gazetteer_name = coords["country_name"]
+        display_name = (
+            gazetteer_name
+            if gazetteer_name and gazetteer_name != p["country_code"]
+            else p["country_name"] or gazetteer_name or "Unknown"
+        )
         enriched.append({
-            "name": p["country_name"],
+            "name": display_name,
             "country_code": p["country_code"] or coords["country_code"],
-            "country_name": p["country_name"] or coords["country_name"],
+            "country_name": display_name,
             "lat": coords["lat"],
             "lng": coords["lng"],
             "hs6_supplies": p["hs6"] or hs6,
@@ -288,6 +353,14 @@ async def get_top_partners(
             "source": "comtrade",
             "raw_partner_code": p.get("raw_partner_code"),
         })
+
+    if not enriched and year > 2019:
+        fallback_year = year - 1
+        logger.info(
+            "[comtrade] 0 partners for year=%s, retrying year=%s importer=%s hs6=%s",
+            year, fallback_year, importer_iso2, hs6,
+        )
+        return await get_top_partners(importer_iso2, hs6, year=fallback_year)
 
     await redis_client.cache_set(cache_key, enriched, ttl=86400)
     return enriched
@@ -302,5 +375,5 @@ async def get_hs_top_exporters(hs6: str) -> list[str]:
     the US as a reporter (largest single importer) and return the partners
     of its imports for that HS6. Non-ideal but honest and real-data.
     """
-    partners = await get_top_partners("US", hs6, year=2023)
+    partners = await get_top_partners("US", hs6, year=2022)
     return [p["name"] for p in partners[:5]]

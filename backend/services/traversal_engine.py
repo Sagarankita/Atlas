@@ -295,7 +295,7 @@ async def _traverse_tier(
         "bom_score": None,
     })
 
-    partners = await trade_data.get_top_partners(country, hs6, year=2023)
+    partners = await trade_data.get_top_partners(country, hs6, year=2022)
     if not partners:
         yield _sse("log", {
             "timestamp": _now_iso(), "tier": depth, "company": company,
