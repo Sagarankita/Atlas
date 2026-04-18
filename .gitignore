@@ -4,3 +4,10 @@ dist
 *.log
 .env
 .env.local
+backend/.env
+backend/.venv
+__pycache__
+*.pyc
+.env
+.venv
+__pycache__

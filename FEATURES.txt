@@ -1,0 +1,398 @@
+================================================================
+  atlas — Supply Chain Intelligence (Frontend)
+  Feature Log + Tech Stack
+================================================================
+
+
+================================================================
+  TECH STACK
+================================================================
+
+Core
+----
+- React 18.3.1
+- Vite 5.4.8 (dev server + bundler)
+- React Router DOM 6.26.2 (with v7 future flags opted-in:
+  v7_startTransition, v7_relativeSplatPath)
+- TanStack Query (React Query) 5.59.0 — server-state caching
+- Zustand 4.5.5 — global UI + graph state
+- Axios 1.7.7 — REST client
+- Native fetch + ReadableStream — POST Server-Sent Events
+  (React Router / EventSource does not support POST SSE)
+
+Visualization
+-------------
+- Cytoscape.js 3.30.2 — graph rendering, layouts, selectors
+- Leaflet 1.9.4 + react-leaflet 4.2.1 — geographic map view
+- Stadia Maps "alidade_smooth" (LIGHT) tiles
+
+Typography & Styling
+--------------------
+- IBM Plex Mono (Google Fonts: 400, 500, 400 italic)
+- Pure hand-written CSS (no Tailwind, no CSS-in-JS,
+  no component libraries)
+- CSS custom properties as the design-token layer
+- Zero icon libraries — all indicators are typographic
+  characters (✓ ✗ ○ → ~ ▲ ▼ × ! ↗)
+
+Dev Tooling
+-----------
+- @vitejs/plugin-react 4.3.2
+- ES Modules throughout ("type": "module")
+- Optional VITE_USE_MOCK env flag for offline UI development
+
+
+================================================================
+  PROJECT STRUCTURE
+================================================================
+
+Synergy3.0/
+├── index.html                (inline SVG favicon, Plex Mono,
+│                              Leaflet base CSS)
+├── package.json
+├── vite.config.js
+├── .env.example              (VITE_USE_MOCK=true)
+├── .gitignore
+├── README.md
+├── FEATURES.txt              (this file)
+└── src/
+    ├── main.jsx              (React root, Router, Query Client)
+    ├── App.jsx               (routes, resize listener, Toast host)
+    ├── api/
+    │   ├── client.js         (axios instance, API_BASE)
+    │   ├── endpoints.js      (search / graph / node / hs / history)
+    │   ├── traverseStream.js (POST SSE parser via fetch + reader)
+    │   └── mock.js           (complete in-browser mock backend)
+    ├── store/
+    │   └── useStore.js       (Zustand — search, HSN, graph,
+    │                          traversal, UI, toasts)
+    ├── hooks/
+    │   ├── useTraversal.js   (SSE lifecycle, cancel, append/fresh)
+    │   ├── useGraphSync.js   (Cytoscape ↔ Zustand incremental sync)
+    │   └── useNodeDetail.js  (TanStack Query wrapper)
+    ├── pages/
+    │   └── HomePage.jsx
+    ├── components/
+    │   ├── GraphPage.jsx     (3-column shell + router glue)
+    │   ├── SearchBar.jsx
+    │   ├── SearchHistory.jsx
+    │   ├── HsnSelector.jsx   (modal)
+    │   ├── HsnTable.jsx      (sortable, filterable, selectable)
+    │   ├── DepthSelector.jsx
+    │   ├── GraphView.jsx     (Cytoscape mount)
+    │   ├── GraphControls.jsx (top bar above canvas)
+    │   ├── MapView.jsx       (Leaflet mount)
+    │   ├── TradeArc.jsx      (curved great-circle-ish polyline)
+    │   ├── TraversalLog.jsx  (left panel)
+    │   ├── LogEntry.jsx
+    │   ├── NodeDetailPanel.jsx (right panel)
+    │   ├── NodeCard.jsx        (upstream/downstream item)
+    │   ├── EdgeTooltip.jsx
+    │   ├── Toast.jsx
+    │   └── LoadingSkeleton.jsx
+    ├── styles/
+    │   ├── tokens.css        (all CSS custom properties)
+    │   ├── index.css         (reset + shell + scrollbar,
+    │   │                      imports tokens/components/map)
+    │   ├── components.css    (every component class)
+    │   ├── map.css           (Leaflet overrides,
+    │   │                      CircleMarker + TradeArc classes)
+    │   └── graph.js          (Cytoscape stylesheet + layout
+    │                          as exported JS constants)
+    └── utils/
+        └── format.js         (formatVolume, countryFlag, timeAgo,
+                               slugify, sourceLabel, truncate)
+
+
+================================================================
+  FEATURES — STAGE 1 · HOME / SEARCH
+================================================================
+
+[x] Branded "atlas" home screen at route "/"
+[x] Monospace search input (14px IBM Plex Mono) with in-field
+    TRACE submit button on the right
+[x] Client-side validation (minimum 2 characters)
+[x] Loading spinner (CSS keyframe, no library) while searching
+[x] Error state shown inline with amber/red chip
+[x] Hint line showing example queries
+[x] Submits POST /api/search and opens HSN Selector modal on
+    success
+[x] Recent Searches list sourced from GET /api/history
+      - company name
+      - node count, edge count, countries count
+      - italicised "time ago" (45s / 4m / 3h / 2d / 1mo / 1y)
+      - "View Cached Graph" CTA → /graph/:slug?cached=1
+[x] Graceful behaviour when history is empty or errors (hidden)
+
+
+================================================================
+  FEATURES — STAGE 2 · HSN SELECTOR
+================================================================
+
+[x] Modal over semi-transparent warm-black overlay
+    (rgba(30,28,24,0.55))
+[x] Shows resolved company name + label
+[x] Fully sortable table with clickable column headers
+    (▲ / ▼ indicators)
+[x] Live filter by description or HS6
+[x] Select All / Deselect All toggle
+[x] Row-level checkbox + whole-row click-to-toggle
+[x] Selected rows: blue tint + 2px inset blue left border
+[x] Non-intermediate rows: amber tint + "!" warning indicator
+    and tooltip explaining BOM precision impact
+[x] Columns: HS6, Description, Chapter (+ desc), BEC Category
+    chip, Shipments (numeric right-aligned), Top Exporters
+    (country pills)
+[x] Depth selector (1 / 2 / 3) as three buttons with
+    explainer text — default = 2
+[x] Footer CTA: "Build Supply Chain (N selected)", disabled at 0
+[x] Closing the modal resets nothing (selection persists)
+
+
+================================================================
+  FEATURES — STAGE 3 · GRAPH TRAVERSAL
+================================================================
+
+[x] /graph/:companySlug route with 3-column shell:
+      left 260px (log) · center flex (canvas) · right 300px
+      (node detail, slides in only when selected)
+[x] Top bar with atlas wordmark (back to home) + company name
+[x] Starts a POST SSE stream to /api/traverse on mount
+      (or loads /api/graph/:slug if ?cached=1)
+[x] Cancels the stream on unmount / route change
+[x] Manual SSE parser (fetch + ReadableStream + TextDecoder):
+      - handles chunk boundaries
+      - dispatches "log", "graph_update", "complete", "error"
+        events to handlers
+[x] Zustand store batches new nodes/edges into a keyed map
+    so duplicates are ignored across concurrent traversals
+[x] Incremental Cytoscape sync:
+      - adds only new elements via cy.add()
+      - tracks known IDs in a ref
+      - re-runs concentric layout only when node count grows
+        more than 20 %
+[x] Concentric layout by tier (anchor center, outer rings)
+
+Traversal Log (left panel)
+--------------------------
+[x] Live-pulsing blue dot while streaming
+[x] Alternating-row tint (warm gray)
+[x] Tier badges coloured per tier palette
+[x] Typographic action icons (✓ ✗ ○ → ~)
+[x] Shows company, HS6, reason (italic), bom_score
+[x] Auto-scroll to newest entry
+[x] Collapse/expand toggle ("▾ / ▸")
+[x] Sticky bottom summary bar: Nodes · Edges · Pruned
+
+Graph Controls (bar above canvas)
+---------------------------------
+[x] Fit Graph
+[x] Reset Layout (re-runs concentric)
+[x] Tier toggles T1 / T2 / T3 (active = blue filled)
+[x] Edge confidence filter: All / High+Medium / High only
+[x] View switch: Graph / Map (both stay mounted, toggled via
+    CSS display so state is preserved)
+[x] Export PNG (Cytoscape cy.png() blob, 2× scale)
+
+Loading Skeleton
+----------------
+[x] Central placeholder node + ring of 8 placeholder nodes
+[x] Warm-gray CSS shimmer keyframe (no blue, no library)
+[x] Auto-hides as real nodes arrive
+
+
+================================================================
+  FEATURES — STAGE 4 · GRAPH EXPLORATION
+================================================================
+
+Cytoscape graph
+---------------
+[x] Per-tier node styling (size, fill, border per style guide):
+      T0 52px blue · T1 40px teal · T2 34px amber · T3+ 28px gray
+[x] Labels below node, Plex Mono 9px, ellipsis at 80px
+[x] Selection state: border doubles, colour shifts to primary
+[x] Neighborhood highlight: selected closedNeighborhood kept
+    at full opacity, rest dimmed to 0.2
+[x] Edge styling per BOM confidence:
+      - high: solid green 1px
+      - medium: solid amber 1px
+      - low: dashed gray 0.5px
+[x] Pruned edges rendered dashed + faded
+[x] Open-triangle arrow heads
+
+Interactions
+------------
+[x] tap node            → select + open right panel
+[x] tap edge            → show EdgeTooltip at edge midpoint
+[x] tap background      → clear selection
+[x] dbltap node         → trigger appended 1-tier traversal
+                          from that node (uses node's hs_codes)
+[x] Max-depth guard shows toast instead of traversing beyond
+    the configured depth
+
+Map view
+--------
+[x] Light "alidade_smooth" Stadia tiles (harmonises with canvas)
+[x] Nodes as CircleMarkers sized by log10(trade_volume_usd)
+[x] Tier-coloured fill + stroke via CSS classes
+[x] Permanent tooltip on Tier 0, hover tooltip on others
+[x] Curved trade arcs (polyline with sine bump), stroke weight
+    scaled to confidence (1 / 0.75 / 0.5 dashed)
+[x] Click marker → selects node (syncs with graph view)
+[x] Respects the same tier + confidence filters as the graph
+
+Node Detail Panel (right)
+-------------------------
+[x] Slides in from right (200ms ease) when a node is selected
+[x] Header: flag emoji, country name (italic), tier chip,
+    source chip (ImportYeti / UN Comtrade / Inferred)
+[x] 2×2 stats grid with hairline dividers:
+    Trade Volume, HS codes, Suppliers, Buyers
+[x] HS codes section with "chip" styling; collapses to 6 with
+    Show-more toggle
+[x] Upstream & Downstream NodeCards with:
+      - flag + name + volume
+      - HS6 chip
+      - BOM score bar (confidence colour, fill = score × 100%,
+        numeric readout above)
+[x] Clicking a related node selects it AND animates the
+    Cytoscape viewport to center + zoom on it
+[x] Sticky footer: "Trace Deeper From This Node" primary CTA
+      - disabled when at max depth or while traversing
+
+
+================================================================
+  FEATURES — CROSS-CUTTING
+================================================================
+
+State & sync
+------------
+[x] Single Zustand store with slices for search / HSN / graph /
+    traversal / UI / current-company / toasts
+[x] graphNodes kept as an id→node map, not an array
+[x] graphEdges kept as an array (dedup via known-id set in hook)
+[x] Concurrent appends do not cause duplicate Cytoscape adds
+[x] Selection state is shared between Graph view and Map view —
+    clicking in one highlights in the other
+[x] Tier + edge filters apply to both views
+[x] Cytoscape instance never recreated; exposed via window
+    global only so GraphControls (fit / reset / export) can
+    reach it without prop drilling
+
+Toast system
+------------
+[x] Max 3 simultaneous toasts, newest on top
+[x] Types: success / error / info (left-stripe colour)
+[x] 150ms fade + translateY(8→0), auto-dismiss after 4s
+[x] Manual × close
+[x] Used for: traversal complete, traversal error, max-depth
+    reached on double-click
+
+Responsive
+----------
+[x] Breakpoint at 1024px
+[x] Below 1024px: left panel collapses to a 40px rail
+[x] Below 1024px: right panel becomes a bottom-sheet style
+    overlay covering 60vh
+[x] isMobile flag set on resize via useEffect + ResizeObserver
+    on Cytoscape container
+
+Data model
+----------
+[x] Follows every field spec from the backend contract
+    (ids, tier, country_code/name, lat/lng, hs_codes,
+    trade_volume_usd, source, bom_score, bom_confidence,
+    is_pruned, year, volume_usd, etc.)
+
+
+================================================================
+  FEATURES — DESIGN SYSTEM (SWISS MONOSPACE)
+================================================================
+
+[x] IBM Plex Mono for EVERYTHING (body, labels, headings)
+[x] No font size above 28px — hierarchy via weight + case
+[x] Warm off-white palette (#F7F6F2 / #FAFAF8 / #F0EEE9)
+[x] Single blue accent (#1A5EA8) — used only for primary CTAs,
+    selected rows, active toggles, tier-0 ring, live dot
+[x] Muted tier palettes (blue / teal / amber / warm-gray / red)
+[x] 4px base spacing scale (4/8/12/16/24/32/48)
+[x] Radii ≤ 4px — only circles are graph/map nodes
+[x] All borders 0.5px default, 1px for active/focus states
+[x] Zero shadows anywhere in the shell
+[x] Motion strictly linear/ease, 60–200ms:
+      - button press: scale(0.98) 60ms
+      - row hover: 80ms linear
+      - toast: 150ms
+      - panel slide: 200ms ease
+      - graph layout: 600ms (Cytoscape)
+[x] CSS organised per spec:
+      tokens.css · index.css · components.css · map.css ·
+      graph.js (Cytoscape stylesheet as a JS constant)
+[x] Thin warm-gray custom scrollbars
+[x] Blue-tint ::selection
+[x] 1px primary focus-visible outline
+
+
+================================================================
+  FEATURES — DEV UX / OPERATIONAL
+================================================================
+
+[x] Mock mode (VITE_USE_MOCK, default ON):
+      - Full in-browser mock backend in src/api/mock.js
+      - Deterministic pseudo-RNG seeded by company slug, so
+        graphs for the same company are stable across reloads
+      - /api/search → 7 realistic HSN rows (incl. flagged
+        non-intermediate codes)
+      - /api/history → 3 recent companies
+      - /api/traverse → staged SSE simulation:
+          1) normalizing log
+          2) anchor node found
+          3) per-tier waves with jittered delays
+          4) occasional pruned log lines
+          5) complete event with totals
+      - /api/graph/:slug / /api/node/:id / /api/hs/:hs6 all
+        return structurally correct payloads
+[x] "Mock Data" badge (amber chip) on home screen when mocks
+    are active
+[x] Inline SVG favicon (atlas mark: blue anchor ring + tier
+    dots) — no favicon.ico 404
+[x] React Router v7 future flags enabled
+    (v7_startTransition, v7_relativeSplatPath) — no console
+    warnings
+[x] React Query configured with refetchOnWindowFocus: false,
+    retry: 1 — quiet console when backend is down
+[x] Clean axios timeout = 30s (so real calls fail fast rather
+    than hanging)
+[x] .env.example documents the mock flag
+[x] README with setup, routes, structure, mock-mode docs
+
+
+================================================================
+  ROUTES
+================================================================
+
+/                             Home: search + history
+/graph/:companySlug           Fresh traversal (requires prior
+                              HSN selection; otherwise bounces
+                              back to /)
+/graph/:companySlug?cached=1  Load cached graph from
+                              /api/graph/:slug
+
+
+================================================================
+  HOW TO RUN
+================================================================
+
+1.  cd /Users/ankitasagar/Desktop/Synergy3.0
+2.  npm install
+3.  npm run dev
+4.  Open http://localhost:5173  (Vite may pick 5174 if 5173 is
+    in use; check the terminal output)
+
+To disable mock mode and hit the real backend at
+http://localhost:8000:
+
+    echo 'VITE_USE_MOCK=false' > .env
+    # restart dev server
+
+================================================================
